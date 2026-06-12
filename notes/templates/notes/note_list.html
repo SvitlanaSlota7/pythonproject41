@@ -1,0 +1,54 @@
+{% extends 'notes/base.html' %}
+
+{% block content %}
+<h1>⚡ Neon Notes Dashboard</h1>
+
+<div class="grid">
+    <div class="card">
+        <h2>Створити нотатку</h2>
+        <form method="post">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button type="submit" class="btn">Зберегти нотатку</button>
+        </form>
+    </div>
+
+    <div class="card" style="border-color: #00f0ff; box-shadow: 0 0 15px rgba(0, 240, 255, 0.2);">
+        <h2>Пошук та Фільтри</h2>
+        <form method="get">
+            <input type="text" name="search" placeholder="Пошук за назвою..." value="{{ search_query }}">
+            
+            <select name="category">
+                <option value="">Всі категорії</option>
+                {% for code, name in categories %}
+                    <option value="{{ code }}">{{ name }}</option>
+                {% endfor %}
+            </select>
+
+            <select name="reminder">
+                <option value="">Будь-який час</option>
+                <option value="upcoming">Тільки майбутні нагадування</option>
+            </select>
+
+            <button type="submit" class="btn btn-secondary">Застосувати</button>
+            <a href="{% url 'note_list' %}" class="btn" style="background:#333; box-shadow:none; display:inline-block; margin-top:5px;">Скинути</a>
+        </form>
+    </div>
+</div>
+
+<h2>Ваші нотатки</h2>
+<div class="grid">
+    {% for note in notes %}
+        <div class="card">
+            <h3><a href="{% url 'note_detail' note.pk %}">{{ note.title }}</a></h3>
+            <p>{{ note.text|truncatewords:15 }}</p>
+            <p><small>Категорія: <b>{{ note.get_category_display }}</b></small></p>
+            {% if note.reminder_time %}
+                <p style="color: #ff007f;"><small>⏰ {{ note.reminder_time }}</small></p>
+            {% endif %}
+        </div>
+    {% empty %}
+        <p>Нотаток не знайдено.</p>
+    {% endfor %}
+</div>
+{% endblock %}
