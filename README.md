@@ -1,1 +1,1 @@
-# pythonproject41
+Django views. Робота з запитами за допомогою Django
